@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    // User authentication profiles & assigned roles
+    match /users/{userId} {
+      allow read: if isValidId(userId);
+      allow write: if isValidId(userId);
+    }
+
+    // App Operational Data (Products, Stock, Orders, Customers, Ledger, Staff, etc.)
+    match /appData/{key} {
+      allow read: if isValidId(key);
+      allow write: if isValidId(key);
+    }
+  }
+}

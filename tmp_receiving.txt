@@ -1,0 +1,151 @@
+447:            {mode === 'RECEIVING' && (
+448-                <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-6 p-2 min-h-0">
+449-                    <div className="lg:col-span-7 bg-white border-2 border-green-100 rounded-2xl shadow-xl flex flex-col overflow-hidden relative">
+450-                        {/* Step 1: Select Maker */}
+451-                        {receivingStep === 'SELECT_MAKER' && (
+452-                            <div className="flex-1 flex flex-col p-6 animate-in slide-in-from-right overflow-y-auto">
+453-                                <h3 className="text-2xl font-black text-green-800 mb-6 text-center uppercase">1. Who is returning goods?</h3>
+454-                                {pendingMakers.length === 0 ? (
+455-                                    <div className="flex-1 flex items-center justify-center text-gray-400 font-bold text-xl">No one has materials issued.</div>
+456-                                ) : (
+457-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+458-                                        {Object.keys(holdings).map(mId => {
+459-                                            const maker = holdings[mId] as MakerHolding;
+460-                                            if (Object.keys(maker.items).length === 0) return null;
+461-                                            return (
+462-                                                <button key={mId} onClick={() => { setReceiveMakerId(mId); setReceivingStep('SELECT_ITEM'); }} className="bg-green-50 border-4 border-green-100 hover:border-green-500 rounded-3xl p-6 flex flex-col items-center justify-center gap-4 transition-all transform active:scale-95">
+463-                                                    <div className="w-16 h-16 rounded-full bg-green-200 flex items-center justify-center text-green-700"><User size={32} strokeWidth={3}/></div>
+464-                                                    <span className="font-black text-xl text-center text-gray-800 leading-tight">{maker.name}</span>
+465-                                                    <span className="bg-white px-3 py-1 rounded-full text-xs font-bold text-green-600 shadow-sm">{Object.keys(maker.items).length} Items</span>
+466-                                                </button>
+467-                                            );
+468-                                        })}
+469-                                    </div>
+470-                                )}
+471-                            </div>
+472-                        )}
+473-
+474-                        {/* Step 2: Select Item */}
+475-                        {receivingStep === 'SELECT_ITEM' && receiveMakerId && (
+476-                            <div className="flex-1 flex flex-col p-6 animate-in slide-in-from-right overflow-y-auto">
+477-                                <div className="flex items-center justify-between mb-6">
+478-                                    <button onClick={() => setReceivingStep('SELECT_MAKER')} className="bg-gray-100 p-3 rounded-full hover:bg-gray-200"><ChevronLeft size={24}/></button>
+479-                                    <h3 className="text-xl font-black text-green-800 text-center uppercase">2. What are they returning?</h3>
+480-                                    <div className="w-12"></div>
+481-                                </div>
+482-                                <div className="grid grid-cols-2 gap-4">
+483-                                    {Object.entries((holdings[receiveMakerId] as MakerHolding).items).map(([pid, qty]) => {
+484-                                        const prod = products.find(p => p.id === pid);
+485-                                        return (
+486-                                            <button key={pid} onClick={() => { setReceiveItemId(pid); setReceivingStep('CONFIRM_QTY'); setIsPartialReceive(false); }} className="bg-white border-2 border-gray-200 hover:border-blue-500 rounded-2xl p-6 text-left shadow-sm transition-all group">
+487-                                                <div className="font-black text-lg text-gray-800 mb-2 group-hover:text-blue-600">{prod?.name}</div>
+488-                                                <div className="text-sm font-bold text-gray-400 uppercase">Issued Qty</div>
+489-                                                <div className="text-3xl font-mono font-black text-gray-900">{qty}</div>
+490-                                            </button>
+491-                                        );
+492-                                    })}
+493-                                </div>
+494-                            </div>
+495-                        )}
+496-
+497-                        {/* Step 3: Confirm Qty */}
+498-                        {receivingStep === 'CONFIRM_QTY' && receiveItemId && (
+499-                            <div className="flex-1 flex flex-col p-6 animate-in slide-in-from-right overflow-y-auto">
+500-                                <div className="flex items-center justify-between mb-4">
+501-                                    <button onClick={() => setReceivingStep('SELECT_ITEM')} className="bg-gray-100 p-3 rounded-full hover:bg-gray-200"><ChevronLeft size={24}/></button>
+502-                                    <h3 className="text-xl font-black text-green-800 uppercase">3. Confirm Receipt</h3>
+503-                                    <div className="w-12"></div>
+504-                                </div>
+505-                                
+506-                                <div className="flex-1 flex flex-col items-center justify-center gap-8">
+507-                                    <div className="text-center">
+508-                                        <p className="text-gray-500 font-bold uppercase mb-2">Returning Item</p>
+509-                                        <h2 className="text-2xl font-black text-gray-900 max-w-md mx-auto">{products.find(p => p.id === receiveItemId)?.name}</h2>
+510-                                    </div>
+511-
+512-                                    {!isPartialReceive ? (
+513-                                        <div className="flex items-center gap-6">
+514-                                            <button 
+515-                                                onClick={() => handleReceiveSubmit(holdings[receiveMakerId!]?.items[receiveItemId!])}
+516-                                                className="w-48 h-48 rounded-full bg-green-500 text-white shadow-2xl flex flex-col items-center justify-center gap-2 hover:bg-green-600 hover:scale-105 active:scale-95 transition-all group"
+517-                                            >
+518-                                                <Check size={64} strokeWidth={3} />
+519-                                                <div className="text-center">
+520-                                                    <span className="block text-sm font-bold opacity-80 uppercase">Receive All</span>
+521-                                                    <span className="block text-4xl font-black font-mono">{holdings[receiveMakerId!]?.items[receiveItemId!]}</span>
+522-                                                </div>
+523-                                            </button>
+524-
+525-                                            <button 
+526-                                                onClick={() => { setIsPartialReceive(true); setReceiveQty(''); }}
+527-                                                className="w-20 h-20 rounded-full bg-gray-100 text-gray-500 shadow-md border-2 border-gray-200 flex items-center justify-center hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all"
+528-                                                title="Partial Return"
+529-                                            >
+530-                                                <Edit2 size={24} />
+531-                                            </button>
+532-                                        </div>
+533-                                    ) : (
+534-                                        <div className="flex flex-col items-center gap-6 w-full max-w-sm animate-in zoom-in duration-200">
+535-                                            <div className="w-full relative">
+536-                                                <p className="text-center text-xs font-bold text-gray-400 uppercase mb-2">Partial Quantity</p>
+537-                                                <input 
+538-                                                    type="number" 
+539-                                                    autoFocus
+540-                                                    className="w-full text-center text-6xl font-mono font-black border-4 border-blue-200 rounded-3xl py-6 focus:border-blue-500 outline-none text-gray-900"
+541-                                                    placeholder="0"
+542-                                                    value={receiveQty}
+543-                                                    onChange={e => setReceiveQty(e.target.value)}
+544-                                                />
+545-                                                <button 
+546-                                                    onClick={() => setIsPartialReceive(false)} 
+547-                                                    className="absolute -right-16 top-1/2 -translate-y-1/2 p-3 bg-gray-100 rounded-full hover:bg-gray-200"
+548-                                                >
+549-                                                    <RotateCcw size={20}/>
+550-                                                </button>
+551-                                            </div>
+552-                                            
+553-                                            <div className="text-center text-gray-500 font-medium">
+554-                                                Issued: <span className="font-bold text-gray-900">{holdings[receiveMakerId!]?.items[receiveItemId!]}</span>
+555-                                            </div>
+556-
+557-                                            <button 
+558-                                                onClick={() => handleReceiveSubmit()}
+559-                                                disabled={!receiveQty}
+560-                                                className="w-full bg-blue-600 text-white text-2xl font-black py-6 rounded-2xl shadow-xl hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+561-                                            >
+562-                                                <CheckCircle2 size={32} /> CONFIRM
+563-                                            </button>
+564-                                        </div>
+565-                                    )}
+566-                                </div>
+567-                            </div>
+568-                        )}
+569-                    </div>
+570-
+571-                    {/* RIGHT: FACTORY STOCK */}
+572-                    <div className="lg:col-span-5 flex flex-col bg-white border-2 border-green-100 rounded-2xl shadow-sm overflow-hidden">
+573-                        <div className="bg-green-50 p-4 border-b border-green-100 flex justify-between items-center shrink-0">
+574-                            <h3 className="font-black text-green-900 flex items-center gap-2"><Boxes size={20}/> DESTINATION: FACTORY STOCK</h3>
+575-                        </div>
+576-                        <LargeStockGrid type="FACTORY" />
+577-                    </div>
+578-                </div>
+579-            )}
+580-
+581-            {/* --- MODAL 1: WORKER SELECTION --- */}
+582-            {activeModal === 'WORKER' && (
+583-                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+584-                    <div className="bg-white rounded-3xl w-full max-w-4xl shadow-2xl animate-in zoom-in duration-200 overflow-hidden flex flex-col max-h-[80vh]">
+585-                        <div className="p-6 border-b flex justify-between items-center bg-gray-50">
+586-                            <h3 className="font-black text-2xl text-gray-800">Select {mode === 'CUTTING' ? 'Cutting Master' : 'Maker'}</h3>
+587-                            <button onClick={() => setActiveModal('NONE')} className="p-2 hover:bg-gray-200 rounded-full"><X size={24}/></button>
+588-                        </div>
+589-                        <div className="p-6 overflow-y-auto grid grid-cols-2 md:grid-cols-3 gap-4 bg-gray-100/50">
+590-                            {(mode === 'CUTTING' ? cutters : makers).map(s => (
+591-                                <button 
+592-                                    key={s.id} 
+593-                                    onClick={() => { setWorkerId(s.id); setActiveModal('NONE'); }}
+594-                                    className="bg-white p-6 rounded-2xl shadow-sm border-2 border-gray-200 hover:border-black transition-all flex flex-col items-center justify-center gap-3 group active:scale-95"
+595-                                >
+596-                                    <div className="w-16 h-16 rounded-full bg-gray-100 group-hover:bg-black group-hover:text-white flex items-center justify-center transition-colors">
+597-                                        <User size={32}/>

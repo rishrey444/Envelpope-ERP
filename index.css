@@ -1,0 +1,185 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+@page {
+    size: A4 portrait;
+    margin: 6mm 6mm !important;
+}
+
+@media print {
+    /* 1. Global Reset: force html, body, #root, main to fill 100% page width without side-by-side flex layout */
+    html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: visible !important;
+    }
+
+    #root, main {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+    }
+
+    /* 2. COMPLETELY REMOVE SCREEN-ONLY ELEMENTS & ALL THEIR CHILDREN FROM PRINT DOM */
+    aside, 
+    aside *, 
+    header, 
+    header *, 
+    nav, 
+    nav *, 
+    footer, 
+    button, 
+    input, 
+    select, 
+    textarea, 
+    .no-print, 
+    .no-print *, 
+    .print\:hidden, 
+    .print\:hidden *, 
+    [role="tooltip"] {
+        display: none !important;
+    }
+
+    /* 3. Collapse outer flex layout wrappers into single-column blocks so sidebars/left columns never squeeze printable content */
+    #root > div,
+    main > div,
+    .min-h-screen,
+    .flex-1 {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* 4. Reset fixed/absolute backdrop overlays so modal backdrops don't create offset margins */
+    div[class*="fixed"],
+    div[class*="inset-0"],
+    .fixed {
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        overflow: visible !important;
+        display: block !important;
+    }
+
+    /* 5. Force printable areas and modals to take 100% full width starting from top-left (0,0) of the paper */
+    .printable-area, 
+    .printable-modal, 
+    #receipt-modal, 
+    #payroll-print-modal, 
+    #election-print-report {
+        position: static !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: visible !important;
+    }
+
+    /* Ensure all text and elements inside printable areas are visible */
+    .printable-area *, 
+    .printable-modal *, 
+    #receipt-modal *, 
+    #payroll-print-modal *, 
+    #election-print-report * {
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    /* 6. Restore table, flex, and grid layouts strictly WITHIN printable areas where needed */
+    .printable-area table,
+    .printable-modal table,
+    #receipt-modal table,
+    #payroll-print-modal table,
+    #election-print-report table {
+        display: table !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    .printable-area .flex-row,
+    .printable-area .flex-col,
+    .printable-area .flex,
+    .printable-modal .flex,
+    #receipt-modal .flex,
+    #payroll-print-modal .flex,
+    #election-print-report .flex {
+        display: flex !important;
+        width: 100% !important;
+    }
+
+    .printable-area .grid,
+    .printable-modal .grid,
+    #receipt-modal .grid,
+    #payroll-print-modal .grid,
+    #election-print-report .grid {
+        display: grid !important;
+        width: 100% !important;
+    }
+
+    /* 7. Override all max-width utilities on print */
+    .max-w-xs, .max-w-sm, .max-w-md, .max-w-lg, .max-w-xl, .max-w-2xl, .max-w-3xl, .max-w-4xl, .max-w-5xl, .max-w-6xl, .max-w-7xl, .max-w-none {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    .print\:p-0 { padding: 0 !important; }
+    .print\:m-0 { margin: 0 !important; }
+    .print\:w-full { width: 100% !important; max-width: 100% !important; min-width: 100% !important; }
+    .print\:border-none { border: none !important; }
+    
+    .break-inside-avoid, [class*="break-inside-avoid"] {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    .print-page-break, .page-break-after {
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 0.5rem;
+    }
+    .print-page-break-before {
+        page-break-before: always;
+        break-before: page;
+    }
+}

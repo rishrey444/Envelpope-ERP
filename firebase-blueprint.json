@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "AppData": {
+      "title": "AppData",
+      "description": "App data storage for various keys",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array"
+        }
+      }
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile and assigned division role",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN", "OFFICE", "FACTORY", "CUTTER"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/appData/{key}": {
+      "schema": "AppData",
+      "description": "Stores arrays of data for products, staff, transfers, etc."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile with role-based access"
+    }
+  }
+}
